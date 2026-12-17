@@ -149,6 +149,12 @@ function render(o: { fit?: boolean; relayout?: boolean } = {}): void {
       : vm.mode === 'layers'
       ? layeredLayout(nodes.filter((n) => n.kind !== 'dir-open').map((n) => ({ id: n.id, w: labelW(n.label) })), b.edges.map((e) => ({ s: e.s, t: e.t })), { dir: style.direction, group: (id) => labelsOf.get(id)?.module ?? '' })
       : treeLayout(nodes.map((n) => n.id), new Map(nodes.map((n) => [n.id, n.treeParent])), (a, c) => { const x = labelsOf.get(a)!, y = labelsOf.get(c)!; const dx = x.kind === 'file' || x.kind === 'symbol' ? 1 : 0, dy = y.kind === 'file' || y.kind === 'symbol' ? 1 : 0; return dx - dy || x.label.localeCompare(y.label); }, { dir: 'right' });
+    // Fallback for any nodes missing a computed position (prevents stacking at 0,0).
+    let missing = 0;
+    for (const n of nodes) {
+      if (n.kind === 'dir-open') continue; // compound parents are auto-positioned
+      if (!pos.has(n.id)) { const col = missing % 8; const row = Math.floor(missing / 8); pos.set(n.id, { x: col * 180, y: row * 90 }); missing++; }
+    }
     cy.layout({ name: 'preset', positions: (n: cytoscape.NodeSingular) => pos.get(n.id()) ?? { x: 0, y: 0 }, fit, padding: 50, animate: nodes.length <= 260, animationDuration: 320 } as any).run();
     firstLayout = false;
   }

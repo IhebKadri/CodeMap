@@ -56,9 +56,12 @@ export function layeredLayout(nodes: LNode[], edges: { s: string; t: string }[],
     } else {
       let colW = 0;
       for (const id of l) { const w = width.get(id)!; if (w > colW) colW = w; }
-      colW += 20;
-      rows.forEach((row, r) => row.forEach((id, i) => place((i - (row.length - 1) / 2) * 34, along + r * colW, id)));
-      along += rows.length * colW + 60;
+      colW += 40;
+      rows.forEach((row, r) => {
+        const th = (row.length - 1) * 56;
+        row.forEach((id, i) => place(-th / 2 + i * 56, along + r * colW, id));
+      });
+      along += rows.length * colW + 70;
     }
   }
   if (loose.length) {
