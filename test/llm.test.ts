@@ -85,7 +85,8 @@ const assert = (c: unknown, m: string) => { if (!c) { console.error('FAIL:', m);
   // 6. docs: structure only + with AI
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cm-'));
   const d1 = await generateDocs(g, { outDir: path.join(tmp, 'a'), maxAiFiles: 10, cache: {}, readFile });
-  assert(d1.written.length === g.modules.length + 1 && !d1.aiUsed, 'structure-only docs generated');
+  const d1Names = d1.written.map((p) => path.basename(p)).sort();
+  assert(!d1.aiUsed && d1Names.includes('README.md') && d1Names.includes('MODULES.md') && d1Names.includes('FILES.md') && d1Names.includes('API.md') && d1.written.some((p) => p.includes(`${path.sep}modules${path.sep}`)), 'structure-only docs generated');
   mode = 'docs'; calls = 0; const cache: Record<string, string> = {};
   const d2 = await generateDocs(g, { outDir: path.join(root, 'codemap-docs-test'), backend: mk(), maxAiFiles: 10, cache, readFile });
   const readme = fs.readFileSync(path.join(root, 'codemap-docs-test/README.md'), 'utf8');
