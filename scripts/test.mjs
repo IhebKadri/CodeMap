@@ -1,7 +1,7 @@
 import * as esbuild from 'esbuild';
 import { execFileSync } from 'node:child_process';
 
-const tests = ['smoke', 'llm.test', 'viewmodel.test', 'impact.test', 'health.test', 'tour.test', 'controller.test', 'webview.test'];
+const tests = ['smoke', 'llm.test', 'viewmodel.test', 'impact.test', 'health.test', 'tour.test', 'controller.test', 'security.test', 'webview.test'];
 
 // Compatibility shim for Node builds where zlib zstd helpers are unavailable,
 // which can break jsdom/undici in tests.
