@@ -45,7 +45,7 @@ async function main() {
   const graph = buildGraph({
     root: 'demo', name: 'demo', raws: new Map([['src/hello.ts', raw]]),
     meta: new Map([['src/hello.ts', { size: src.length, hash: 'h1' }]]),
-    readme: '', manifests: {}, stats: { files: 1, symbols: 1, edges: 0, durationMs: 1 },
+    readme: '', manifests: {}, stats: { scanned: 1, parsed: 1, cached: 0, skipped: 0, truncated: false, ms: 1 },
   });
   const out = path.join(root, 'out');
   fs.mkdirSync(out, { recursive: true });
