@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target": "ES2022", "module": "commonjs", "lib": ["ES2022", "DOM"],
+    "strict": true, "noImplicitAny": true, "esModuleInterop": true, "skipLibCheck": true,
+    "outDir": "out", "rootDir": ".", "noEmit": true, "resolveJsonModule": true, "types": ["node"]
+  },
+  "include": ["src", "webview", "test"], "exclude": ["test/fixtures", "node_modules", "dist"]
+}

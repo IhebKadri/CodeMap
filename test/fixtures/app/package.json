@@ -1,0 +1,1 @@
+{ "name": "demo-app", "description": "Demo app for CodeMap tests", "scripts": { "start": "node dist/main.js", "build": "tsc -p .", "test": "vitest run" }, "main": "dist/main.js" }

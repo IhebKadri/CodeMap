@@ -1,0 +1,251 @@
+{
+  "name": "codemap-ai",
+  "displayName": "CodeMap AI — Interactive Code Graph, Docs & Q&A",
+  "description": "Turn any local folder or GitHub repo into an interactive graph, generate documentation, and ask questions that are answered with citations and highlighted on the graph. Works with free LLMs.",
+  "version": "0.3.0",
+  "publisher": "codemap",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Visualization",
+    "Education",
+    "Other"
+  ],
+  "keywords": [
+    "graph",
+    "code comprehension",
+    "documentation",
+    "codebase",
+    "llm",
+    "gemini",
+    "groq",
+    "ollama"
+  ],
+  "main": "./dist/extension.js",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/IhebKadri/CodeMap.git"
+  },
+  "bugs": {
+    "url": "https://github.com/IhebKadri/CodeMap/issues"
+  },
+  "homepage": "https://github.com/IhebKadri/CodeMap#readme",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "CodeMap can analyze untrusted folders, but workspace-level settings that affect privacy or file output are restricted.",
+      "restrictedConfigurations": [
+        "codemap.privacy.redactSecrets",
+        "codemap.docs.outputDir",
+        "codemap.index.exclude",
+        "codemap.index.maxFiles",
+        "codemap.index.maxFileSizeKB",
+        "codemap.docs.maxAiFiles"
+      ]
+    }
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "codemap.open",
+        "title": "Open Graph for This Workspace",
+        "category": "CodeMap",
+        "icon": "$(type-hierarchy)"
+      },
+      {
+        "command": "codemap.openGitHub",
+        "title": "Open GitHub Repository…",
+        "category": "CodeMap"
+      },
+      {
+        "command": "codemap.reindex",
+        "title": "Re-index",
+        "category": "CodeMap"
+      },
+      {
+        "command": "codemap.generateDocs",
+        "title": "Generate Documentation",
+        "category": "CodeMap"
+      },
+      {
+        "command": "codemap.askAbout",
+        "title": "Ask About Selection",
+        "category": "CodeMap"
+      },
+      {
+        "command": "codemap.configureAi",
+        "title": "Configure AI Provider (free options)",
+        "category": "CodeMap"
+      },
+      {
+        "command": "codemap.setApiKey",
+        "title": "Set API Key",
+        "category": "CodeMap"
+      },
+      {
+        "command": "codemap.selectModel",
+        "title": "Select Model",
+        "category": "CodeMap"
+      },
+      {
+        "command": "codemap.clearCache",
+        "title": "Clear Cloned Repos and Caches",
+        "category": "CodeMap"
+      }
+    ],
+    "menus": {
+      "editor/context": [
+        {
+          "command": "codemap.askAbout",
+          "group": "navigation@99",
+          "when": "editorTextFocus"
+        }
+      ]
+    },
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "codemap",
+          "title": "CodeMap",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "codemap": [
+        {
+          "id": "codemap.start",
+          "name": "CodeMap"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "codemap.start",
+        "contents": "See any codebase as an interactive graph, generate docs, and ask questions that light up the answer on the map.\n[Open this workspace](command:codemap.open)\n[Open a GitHub repository](command:codemap.openGitHub)\n[Generate documentation](command:codemap.generateDocs)\n[Set up a free AI provider](command:codemap.configureAi)\nFree options: Google Gemini, Groq, OpenRouter, local Ollama, or Copilot Free through VS Code."
+      }
+    ],
+    "configuration": {
+      "title": "CodeMap",
+      "properties": {
+        "codemap.llm.provider": {
+          "type": "string",
+          "scope": "machine",
+          "default": "gemini",
+          "enum": [
+            "gemini",
+            "groq",
+            "openrouter",
+            "ollama",
+            "vscode-lm",
+            "custom"
+          ],
+          "enumDescriptions": [
+            "Google Gemini free tier (recommended)",
+            "Groq free tier",
+            "OpenRouter free models",
+            "Local Ollama (offline)",
+            "Any chat model available inside VS Code (e.g. Copilot Free)",
+            "Any OpenAI-compatible endpoint"
+          ],
+          "markdownDescription": "Which LLM answers questions and writes docs. Run **CodeMap: Configure AI Provider** for guided setup. This setting cannot be set per-workspace, so a repository can never redirect your code to another server."
+        },
+        "codemap.llm.model": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "markdownDescription": "Model name. Empty = the provider's default. Use **CodeMap: Select Model** to list what your key can use right now."
+        },
+        "codemap.llm.fallbackModel": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "markdownDescription": "Optional second model used automatically if the main one keeps failing or is rate limited (e.g. a smaller Gemini/Groq model with higher limits)."
+        },
+        "codemap.llm.baseUrl": {
+          "type": "string",
+          "scope": "machine",
+          "default": "",
+          "markdownDescription": "Override the API base URL (OpenAI-compatible, ending in `/v1`). Required for the custom provider. Must be https unless it points to localhost."
+        },
+        "codemap.llm.requestsPerMinute": {
+          "type": "number",
+          "scope": "machine",
+          "default": 0,
+          "minimum": 0,
+          "markdownDescription": "Client-side rate limit. 0 = provider default (tuned for free tiers)."
+        },
+        "codemap.llm.maxContextTokens": {
+          "type": "number",
+          "scope": "machine",
+          "default": 0,
+          "minimum": 0,
+          "markdownDescription": "How much code context to send with each question. 0 = provider default. Lower it if you hit token limits."
+        },
+        "codemap.privacy.redactSecrets": {
+          "type": "boolean",
+          "scope": "machine",
+          "default": true,
+          "description": "Mask likely API keys, tokens, passwords and private keys in code before it is sent to an LLM. Keep this enabled when using remote providers."
+        },
+        "codemap.index.maxFiles": {
+          "type": "number",
+          "default": 8000,
+          "minimum": 100,
+          "description": "Maximum number of source files to index."
+        },
+        "codemap.index.maxFileSizeKB": {
+          "type": "number",
+          "default": 512,
+          "minimum": 10,
+          "description": "Skip source files larger than this."
+        },
+        "codemap.index.exclude": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "markdownDescription": "Extra `.gitignore`-style patterns to exclude from indexing (e.g. `tests/`, `**/*.generated.ts`)."
+        },
+        "codemap.docs.outputDir": {
+          "type": "string",
+          "scope": "machine",
+          "default": "codemap-docs",
+          "markdownDescription": "Folder (relative to the project root) where generated documentation is written. For safety, absolute paths, `.` and path traversal are rejected, and existing non-CodeMap files are not overwritten."
+        },
+        "codemap.docs.maxAiFiles": {
+          "type": "number",
+          "default": 40,
+          "minimum": 5,
+          "description": "How many of the most central files get an AI-written summary. Lower this to stay inside free-tier limits."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node scripts/copy-wasm.mjs && node esbuild.mjs",
+    "watch": "node scripts/copy-wasm.mjs && node esbuild.mjs --watch",
+    "typecheck": "tsc -p .",
+    "test": "npm run build && node scripts/test.mjs",
+    "check": "npm run typecheck && npm test",
+    "package": "npm run typecheck && node scripts/copy-wasm.mjs && node esbuild.mjs --production && vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@types/cytoscape": "3.21.9",
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "20.19.43",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "4.1.1",
+    "cytoscape": "3.35.0",
+    "cytoscape-fcose": "2.2.0",
+    "esbuild": "0.28.2",
+    "ignore": "7.0.17",
+    "jsdom": "^31.0.1",
+    "tree-sitter-wasms": "0.1.12",
+    "typescript": "7.0.2",
+    "web-tree-sitter": "0.22.6"
+  }
+}

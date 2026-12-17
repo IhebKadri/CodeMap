@@ -1,0 +1,10 @@
+**
+!dist/extension.js
+!dist/webview.js
+!dist/webview.css
+!dist/wasm/*.wasm
+!media/icon.svg
+!README.md
+!CHANGELOG.md
+!LICENSE
+

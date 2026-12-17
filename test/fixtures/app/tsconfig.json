@@ -1,0 +1,3 @@
+{ // comment
+  "compilerOptions": { "baseUrl": ".", "paths": { "@util/*": ["src/util/*"] }, },
+}
