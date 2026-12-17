@@ -327,8 +327,8 @@ export async function generateDocs(g: ProjectGraph, o: DocsOptions): Promise<Doc
     '',
     '- Start with **Executive Overview** and **Architecture** for system context.',
     '- Use **Runtime / Entry Points** and **Most Central Files** to understand execution flow and change impact.',
-    '- Use **Module** pages before modifying a feature area.',
-    '- Use **API/Symbol Reference** to locate exported symbols quickly.',
+    '- Use **Detailed Module Reference** before modifying a feature area.',
+    '- Use **API / Exported Symbol Reference** to locate exported symbols quickly.',
     '- This documentation is grounded in static analysis (and optional AI summaries). Validate critical behavior in code, tests, and runtime config.',
     '',
     '## Executive Overview',
@@ -398,11 +398,11 @@ export async function generateDocs(g: ProjectGraph, o: DocsOptions): Promise<Doc
     `- The codebase is organized into **${g.modules.length} module(s)** with **${g.fileEdges.filter((e) => e.type === 'imports').length} file-level import edges**.`,
     `- Central modules/files carry the highest change impact; prioritize tests and careful reviews around them.`,
     `- Entry points provide the best starting point for tracing runtime behavior and feature flows.`,
-    '- Use module pages for local dependency maps and symbol-level detail.',
+    '- Use the Detailed Module Reference section for local dependency maps and symbol-level detail.',
     '',
     '## Runtime / Execution Flow (Entry Points)',
     '',
-    entryDetails.length ? entryDetails.join('\n\n') : '- No entry points were confidently detected. Use the most central files and module pages to infer runtime flow.',
+    entryDetails.length ? entryDetails.join('\n\n') : '- No entry points were confidently detected. Use the most central files and Detailed Module Reference to infer runtime flow.',
     '',
     '## Most Central Files (Read First)',
     '',
@@ -414,9 +414,9 @@ export async function generateDocs(g: ProjectGraph, o: DocsOptions): Promise<Doc
     '',
     '## Modules',
     '',
-    '| Module | Files | LOC | Purpose | Details |',
-    '|---|---:|---:|---|---|',
-    ...modulesSorted.map((m) => `| ${code(m.id)} | ${m.files.length} | ${m.loc.toLocaleString()} | ${cell(m.summary ?? m.files.slice(0, 4).map((id) => id.split('/').pop()).join(', '), 220)} | [Open](${modLink(m.id)}) |`),
+    '| Module | Files | LOC | Purpose |',
+    '|---|---:|---:|---|',
+    ...modulesSorted.map((m) => `| ${code(m.id)} | ${m.files.length} | ${m.loc.toLocaleString()} | ${cell(m.summary ?? m.files.slice(0, 4).map((id) => id.split('/').pop()).join(', '), 220)} |`),
     '',
     '## Key Dependencies & Integration Points',
     '',
@@ -447,35 +447,26 @@ export async function generateDocs(g: ProjectGraph, o: DocsOptions): Promise<Doc
     ...(o.extras?.length ? ['## Additional Reports', '', ...o.extras.map((x) => `- [${x.title}](${x.file})`), ''] : []),
     '## Documentation Index',
     '',
-    '- [Overview / Architecture](./README.md)',
-    '- [Module Reference](./MODULES.md)',
-    '- [File Reference](./FILES.md)',
-    '- [Symbol/API Reference](./API.md)',
-    ...modulesSorted.map((m) => `- [Module: ${m.id}](${modLink(m.id)})`),
+    '- [How to Use This Documentation](#how-to-use-this-documentation)',
+    '- [Executive Overview](#executive-overview)',
+    '- [Architecture](#architecture)',
+    '- [Runtime / Execution Flow](#runtime--execution-flow-entry-points)',
+    '- [Modules (Summary)](#modules)',
+    '- [Detailed Module Reference](#detailed-module-reference)',
+    '- [File Reference (All Files)](#file-reference-all-files)',
+    '- [API / Exported Symbol Reference](#api--exported-symbol-reference)',
+    ...(o.extras?.length ? ['- [Additional Reports](#additional-reports)'] : []),
     '',
     '---',
     '',
     '_Generated with [CodeMap AI](https://github.com/IhebKadri/CodeMap). This documentation is grounded in static analysis and optional AI summaries. Validate critical behavior against source code, tests, and runtime configuration._',
   ].filter(Boolean).join('\n');
 
-  await write('README.md', readme);
-
-  const modulesIndex = [
-    `# Module Reference - ${g.name}`,
-    '',
-    `[Back to Overview](./README.md)`,
-    '',
-    '| Module | Files | LOC | Summary |',
-    '|---|---:|---:|---|',
-    ...modulesSorted.map((m) => `| [${cell(m.id)}](${modLink(m.id)}) | ${m.files.length} | ${m.loc.toLocaleString()} | ${cell(m.summary ?? '', 220)} |`),
-    '',
-  ].join('\n');
-  await write('MODULES.md', modulesIndex);
+  let fullDoc = readme;
 
   const filesIndex = [
-    `# File Reference - ${g.name}`,
     '',
-    `[Back to Overview](./README.md)`,
+    '## File Reference (All Files)',
     '',
     'This index lists source files with structural metadata and summaries.',
     '',
@@ -484,39 +475,42 @@ export async function generateDocs(g: ProjectGraph, o: DocsOptions): Promise<Doc
     ...files
       .slice()
       .sort((a, b) => a.id.localeCompare(b.id))
-      .slice(0, 1000)
+      .slice(0, 1500)
       .map((f) => `| ${L(f.id)} | ${code(f.module)} | ${f.loc} | ${f.importedBy.length} | ${f.imports.length} | ${cell(fileRole(f, g).join(', ') || 'source', 60)} | ${cell(f.summary ?? f.headerDoc ?? '', 180)} |`),
     '',
-    files.length > 1000 ? `_Showing first 1000 of ${files.length} files._` : '',
+    files.length > 1500 ? `_Showing first 1500 of ${files.length} files._` : '',
   ].filter(Boolean).join('\n');
-  await write('FILES.md', filesIndex);
 
   const apiRows = files.flatMap((f) => f.symbols
     .filter((s) => s.exported && s.kind !== 'method')
     .map((s) => ({ f, s })))
     .sort((a, b) => (b.f.rank - a.f.rank) || a.f.id.localeCompare(b.f.id) || a.s.line - b.s.line)
-    .slice(0, 400);
+    .slice(0, 600);
 
   const apiDoc = [
-    `# API / Symbol Reference - ${g.name}`,
     '',
-    `[Back to Overview](./README.md)`,
+    '## API / Exported Symbol Reference',
     '',
     'Exported/public symbols detected by static analysis (best-effort).',
     '',
-    '| Symbol | Kind | File | Line | Signature | Description |',
-    '|---|---|---|---:|---|---|',
+    apiRows.length ? '| Symbol | Kind | File | Line | Signature | Description |' : '_No exported symbols were detected._',
+    apiRows.length ? '|---|---|---|---:|---|---|' : '',
     ...apiRows.map(({ f, s }) => `| ${code(s.qname)} | ${s.kind} | ${L(f.id)} | ${s.line} | ${cell(symSignature(s), 120)} | ${cell(firstSentence(s.doc) || f.summary || '', 160)} |`),
     '',
-    apiRows.length === 0 ? '_No exported symbols were detected._' : '',
-  ].filter(Boolean).join('\n');
-  await write('API.md', apiDoc);
+  ].join('\n');
 
-  for (const x of o.extras ?? []) await write(x.file, x.text);
+  const extrasDoc = (o.extras?.length ? [
+    '',
+    '## Additional Reports',
+    '',
+    ...o.extras.map((x) => `### ${x.title}\n\n${x.text}`),
+    '',
+  ].join('\n') : '');
 
+  fullDoc += '\n\n## Detailed Module Reference\n';
   for (const m of modulesSorted) {
     const mFiles = m.files.map((id) => g.files.get(id)!).sort((a, b) => b.rank - a.rank);
-    const dir = path.join(out, 'modules');
+    const dir = out;
     const dependsOn = new Map<string, number>();
     const usedBy = new Map<string, number>();
     for (const f of mFiles) {
@@ -543,15 +537,10 @@ export async function generateDocs(g: ProjectGraph, o: DocsOptions): Promise<Doc
     const important = mFiles.slice(0, 10);
 
     const body = [
-      `# Module: ${m.id}`,
       '',
-      `[Back to Overview](../README.md) · [Module Index](../MODULES.md)`,
-      '',
-      '## Purpose',
+      `### ${m.id}`,
       '',
       m.summary ?? `This module contains ${mFiles.length} file(s) and ${m.loc.toLocaleString()} LOC.`,
-      '',
-      '## At a Glance',
       '',
       `| Metric | Value |`,
       `|---|---:|`,
@@ -560,35 +549,25 @@ export async function generateDocs(g: ProjectGraph, o: DocsOptions): Promise<Doc
       `| Incoming module dependencies | ${[...usedBy.values()].reduce((a, b) => a + b, 0)} |`,
       `| Outgoing module dependencies | ${[...dependsOn.values()].reduce((a, b) => a + b, 0)} |`,
       '',
-      '## Dependencies',
-      '',
       `**Depends on:** ${modLinks(dependsOn)}`,
       '',
       `**Used by:** ${modLinks(usedBy)}`,
       '',
-      '## Internal Structure',
-      '',
       fileMermaid(g, m) || '_No internal import graph to render._',
       '',
-      '## Key Files (Read First)',
+      '**Key files**',
       '',
       '| File | LOC | Role | Summary |',
       '|---|---:|---|---|',
       ...important.map((f) => `| ${L(f.id, dir)} | ${f.loc} | ${cell(fileRole(f, g).join(', ') || 'source', 50)} | ${cell(f.summary ?? f.headerDoc ?? '', 180)} |`),
       '',
-      '## File Inventory',
-      '',
-      '| File | LOC | Imported by | Imports | Key symbols |',
-      '|---|---:|---:|---:|---|',
-      ...mFiles.map((f) => `| ${L(f.id, dir)} | ${f.loc} | ${f.importedBy.length} | ${f.imports.length} | ${cell(f.symbols.filter((s) => s.exported || ['class', 'interface', 'struct', 'trait'].includes(s.kind)).slice(0, 8).map((s) => code(s.name)).join(', '), 140)} |`),
-      '',
-      '## Public / Exported Symbols',
+      '**Public/exported symbols**',
       '',
       api.length ? '| Symbol | Kind | Location | Signature |' : '_No exported symbols detected in this module._',
       api.length ? '|---|---|---|---|' : '',
-      ...api.map(({ f, s }) => `| ${code(s.qname)} | ${s.kind} | ${L(f.id, dir).replace(/^\[.*?\]/, `[${cell(f.id.split('/').pop()!, 50)}:${s.line}]`)} | ${cell(symSignature(s), 140)} |`),
+      ...api.map(({ f, s }) => `| ${code(s.qname)} | ${s.kind} | ${code(f.id + ':' + s.line)} | ${cell(symSignature(s), 140)} |`),
       '',
-      '## Change Guidance',
+      '**Change guidance**',
       '',
       `- Before changing this module, review files that import it: ${[...usedBy.entries()].slice(0, 5).map(([id, n]) => `\`${id}\` (${n})`).join(', ') || 'none detected'}.`,
       `- Validate behavior through related tests and entry points: ${g.entryPoints.slice(0, 3).map((id) => `\`${id}\``).join(', ') || 'no entry points detected'}.`,
@@ -596,8 +575,14 @@ export async function generateDocs(g: ProjectGraph, o: DocsOptions): Promise<Doc
       '',
     ].join('\n');
 
-    await write(`modules/${slug(m.id)}.md`, body);
+    fullDoc += body;
   }
+
+  fullDoc += filesIndex;
+  fullDoc += apiDoc;
+  fullDoc += extrasDoc;
+
+  await write('README.md', fullDoc);
 
   o.onProgress?.('Done', 100);
   return { written, aiUsed, notes: notes.filter((n) => !n.startsWith('overview:')) };
