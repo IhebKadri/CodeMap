@@ -284,7 +284,7 @@ function showDetail(d: DetailPayload): void {
   const acts = h('div', { class: 'acts' });
   const open = h('button', {}, 'Open in editor'); open.onclick = () => send({ type: 'open', fileId: d.fileId, line: d.line }); acts.append(open);
   if (!isSym) { const t = h('button', {}, vm.expanded.has(d.fileId) ? 'Hide functions' : 'Show functions'); t.onclick = () => void showSymbols(d.fileId, !vm.expanded.has(d.fileId)).then(() => { t.textContent = vm.expanded.has(d.fileId) ? 'Hide functions' : 'Show functions'; }); acts.append(t); }
-  const blast = h('button', {}, 'Blast radius'); blast.title = 'What breaks if this changes (b)'; blast.onclick = () => send({ type: 'impact', fileId: d.fileId, symId: isSym ? d.ref : undefined }); acts.append(blast);
+  const blast = h('button', {}, 'Show blast radius'); blast.title = 'What breaks if this changes (b)'; blast.onclick = () => send({ type: 'impact', fileId: d.fileId, symId: isSym ? d.ref : undefined }); acts.append(blast);
   const focus = h('button', {}, 'Focus here'); focus.title = 'Show only what this is connected to'; focus.onclick = () => focusOn(d.fileId); acts.append(focus);
   const name = isSym ? d.title : d.title.split('/').pop()!;
   const askB = h('button', { class: 'primary' }, 'Document with AI'); askB.title = 'Ask the AI for a full explanation, grounded in the code';

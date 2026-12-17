@@ -10,7 +10,7 @@ export function initHealth(ctx: UiCtx) {
   const root = $('pHealth'); let report: HealthReport | null = null; let busy: { msg: string; pct?: number } | null = null;
   const sec = (title: string, count: number | string, open: boolean, ...kids: (Node | null)[]) => { const d = h('details', { class: 'hsec' }, h('summary', {}, h('span', {}, title), h('em', {}, String(count)))); d.open = open; for (const k of kids) if (k) d.append(k); return d; };
   const row = (main: Node[], sub: string | null, click: () => void, extra?: Node) => { const b = h('div', { class: 'hrow2', role: 'button', tabindex: '0' }, h('div', { class: 'm' }, ...main), sub ? h('div', { class: 's' }, sub) : null, extra ?? null); b.onclick = (e) => { if ((e.target as HTMLElement).closest('.mini-act')) return; click(); }; b.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); click(); } }; return b; };
-  const impactBtn = (fileId: string) => { const b = h('button', { class: 'mini-act', title: 'Show blast radius' }, '💥'); b.onclick = (e) => { e.stopPropagation(); ctx.send({ type: 'impact', fileId }); }; return b; };
+  const impactBtn = (fileId: string) => { const b = h('button', { class: 'mini-act', title: 'Show blast radius (what breaks if this changes)' }, 'Blast radius'); b.onclick = (e) => { e.stopPropagation(); ctx.send({ type: 'impact', fileId }); }; return b; };
   const chip = (t: string, cls = '') => h('span', { class: `chip3 ${cls}` }, t);
 
   function draw(): void {
