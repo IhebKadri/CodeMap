@@ -1,6 +1,6 @@
-# CodeMap AI
+# CodeMap
 
-CodeMap AI is a VS Code extension that turns a local workspace or GitHub repository into an interactive code map. It helps you understand a codebase visually, generate documentation, and ask grounded questions with citations.
+CodeMap is a VS Code extension that turns a local workspace or GitHub repository into an interactive code map. It helps you understand a codebase visually, generate documentation, and ask grounded questions with citations.
 
 ## Features
 
