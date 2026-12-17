@@ -1,4 +1,4 @@
-# Contributing to CodeMap AI
+# Contributing to CodeMap
 
 Thanks for considering a contribution.
 
