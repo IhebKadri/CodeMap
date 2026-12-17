@@ -103,6 +103,10 @@ webview/   # graph UI
 test/      # tests and fixtures
 ```
 
+## Planned Improvements
+
+- **Stronger chat guardrails (scheduled):** the Ask/Chat feature is already codebase-grounded (retrieval + source-cited answers + "don't guess" prompt rules), but a stricter off-topic guard is planned. The next update will add an explicit codebase-only refusal rule and a relevance gate to skip LLM calls when a question is not related to the indexed project.
+
 ## Contributing
 
 Contributions are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
