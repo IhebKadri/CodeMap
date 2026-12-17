@@ -42,6 +42,13 @@ export class Controller implements vscode.Disposable {
 
   private static readonly DOCS_MARKER = '<!-- codemap-ai:generated -->';
 
+  private static isCodeMapGeneratedDoc(text: string): boolean {
+    return text.includes(Controller.DOCS_MARKER)
+      || text.includes('Generated with [CodeMap AI]')
+      || /^# .+ - codebase guide$/m.test(text)
+      || /^# .+ — codebase guide$/m.test(text);
+  }
+
   private cfg() { return vscode.workspace.getConfiguration('codemap'); }
   private post(m: ToWeb) { void this.panel?.webview.postMessage(m); }
   private storage(...p: string[]) { return path.join(this.ctx.globalStorageUri.fsPath, ...p); }
@@ -72,11 +79,9 @@ export class Controller implements vscode.Disposable {
   private async safeWriteGeneratedFile(filePath: string, content: string): Promise<void> {
     try {
       const existing = await fs.promises.readFile(filePath, 'utf8');
-      const isOwned = existing.includes(Controller.DOCS_MARKER);
       const isReadme = path.basename(filePath).toLowerCase() === 'readme.md';
-      if (!isOwned && isReadme) {
-        const name = path.basename(filePath);
-        throw new Error(`Refusing to overwrite existing ${name} that was not created by CodeMap. Choose a different docs output folder.`);
+      if (isReadme && !Controller.isCodeMapGeneratedDoc(existing)) {
+        throw new Error(`Refusing to overwrite existing ${path.basename(filePath)} that was not created by CodeMap. Choose a different docs output folder.`);
       }
     } catch (e) {
       if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e;

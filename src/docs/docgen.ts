@@ -104,6 +104,13 @@ function fileMermaid(g: ProjectGraph, m: ModuleInfo, max = 25): string {
 
 const DOCS_MARKER = '<!-- codemap-ai:generated -->';
 
+function isCodeMapGeneratedDoc(text: string): boolean {
+  return text.includes(DOCS_MARKER)
+    || text.includes('Generated with [CodeMap AI]')
+    || /^# .+ - codebase guide$/m.test(text)
+    || /^# .+ — codebase guide$/m.test(text);
+}
+
 export async function generateDocs(g: ProjectGraph, o: DocsOptions): Promise<DocsResult> {
   const notes: string[] = []; let aiUsed = false;
   if (o.backend) { try { aiUsed = await aiSummaries(g, o, notes); } catch (e) { if (e instanceof LlmError && e.kind === 'aborted') throw e; notes.push(String(e)); } }
@@ -118,7 +125,7 @@ export async function generateDocs(g: ProjectGraph, o: DocsOptions): Promise<Doc
     if (path.basename(p).toLowerCase() === 'readme.md') {
       try {
         const existing = await fs.promises.readFile(p, 'utf8');
-        if (existing && !existing.includes(DOCS_MARKER)) {
+        if (existing && !isCodeMapGeneratedDoc(existing)) {
           throw new Error(`Refusing to overwrite existing README.md in ${out} because it was not created by CodeMap.`);
         }
       } catch (e) {
